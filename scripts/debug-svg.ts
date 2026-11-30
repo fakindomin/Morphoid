@@ -1,15 +1,12 @@
 /** npx vite-node scripts/debug-svg.ts <MPH code|default> out.svg : solid parts + issue markers, in mm. */
 import { writeFileSync } from 'node:fs';
 import { defaultGenome, parse } from '../src/core/genome';
-import { solveRig } from '../src/core/rig';
-import { targetPose } from '../src/core/art/pose';
-import { buildPaths } from '../src/core/art/shapes';
 import { analyzePrint, PRINT_SOLID_SLOTS, planModular, planWhole } from '../src/core/print';
+import { restGeometry } from '../src/core/art/rest';
 
 const arg = process.argv[2] ?? 'default';
 const g = arg === 'default' ? defaultGenome() : (parse(arg) as { ok: true; genome: ReturnType<typeof defaultGenome> }).genome;
-const rig = solveRig(g);
-const paths = buildPaths(targetPose(rig, g, 0, false, { x: 0, y: 0 }), g, rig, false);
+const { rig, paths } = restGeometry(g);
 const rep = analyzePrint(paths, rig, process.argv[4] === 'modular' ? planModular() : planWhole());
 const S = 8, X0 = 60, H = 90;
 const to = (x: number, y: number) => [(X0 - x) * S, (H - y) * S] as const;

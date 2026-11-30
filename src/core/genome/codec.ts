@@ -194,12 +194,6 @@ export function serialize(genome: MorphotypeGenome): string {
   return `${body}#${hex2(crc8(body))}`;
 }
 
-/** Each gene's text, in code order (for the DNA strip in the UI). */
-export const genesOf = (genome: MorphotypeGenome): { gene: GeneDef; text: string }[] => {
-  const g = canonicalize(genome);
-  return GENES.map((gene) => ({ gene, text: geneText(g, gene) }));
-};
-
 /** What a gene says, in words: "Tułów: Beczka · Długość 3 · Pękatość 4". */
 export function describeGene(genome: MorphotypeGenome, gd: GeneDef): string {
   if (!gd.variant && gd.sizes.length) { // the deformation sliders: only the ones moved

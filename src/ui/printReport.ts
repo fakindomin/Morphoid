@@ -1,19 +1,11 @@
 import { useMemo } from 'react';
 import type { MorphotypeGenome } from '../core/genome';
-import { solveRig, type Rig } from '../core/rig';
-import { targetPose } from '../core/art/pose';
-import { buildPaths, type SlotPaths } from '../core/art/shapes';
 import { analyzePrint, fitPlan, touchIssues, type PrintPlan, type PrintReport } from '../core/print';
 import { buildParts3D } from '../core/art/spec3d';
 import { touchesOf } from '../core/art/settle';
 import { serialize } from '../core/genome';
 import { patternInk, printKey, type Ink } from '../core/filaments';
-
-/** Rest-pose geometry in mm: exactly what gets printed (no breathing, no mouse). */
-export function restGeometry(g: MorphotypeGenome): { rig: Rig; paths: SlotPaths } {
-  const rig = solveRig(g);
-  return { rig, paths: buildPaths(targetPose(rig, g, 0, false, { x: 0, y: 0 }), g, rig, false) };
-}
+import { restGeometry } from '../core/art/rest';
 
 const cache = new Map<string, PrintReport>();
 

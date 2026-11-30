@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { parse } from '../../core';
+import { parse } from '../../core/genome';
 import { exportBundle } from '../../core/bake/orient';
 import { export3mf } from '../../core/bake/threemf';
 import { PALETTES } from '../../core/palette';
@@ -8,7 +8,8 @@ import { filamentPlan, printHex } from '../../core/filaments';
 import { inkName } from '../../core/bake/threemf';
 import { bakeStore } from '../bakeStore';
 import { download } from '../download';
-import { creatureInks, fittedPlan, restGeometry, usePrintReport } from '../printReport';
+import { restGeometry } from '../../core/art/rest';
+import { creatureInks, fittedPlan, usePrintReport } from '../printReport';
 import { newSeed, storage, studio, useStudioState } from '../studio';
 import { useBakeFresh } from './BakeStatus';
 import { previewStore, usePreview } from '../previewStore';

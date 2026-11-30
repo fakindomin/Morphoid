@@ -4,8 +4,7 @@ import { planWhole } from '../src/core/print';
 import { analyzePrint } from '../src/core/print';
 import { bake } from '../src/core/bake/bake';
 import { solveRig } from '../src/core/rig';
-import { targetPose } from '../src/core/art/pose';
-import { buildPaths } from '../src/core/art/shapes';
+import { restPaths } from '../src/core/art/rest';
 
 /** Block 2 (2026-10-20): 2/4/6/8 legs on every plan with legs, a fish on legs, hands on a fish and an octopus, and a
  * right arm posed apart from the left. */
@@ -18,7 +17,7 @@ const make = (plan: number, count: number, f?: (g: MorphotypeGenome) => void): M
   f?.(g);
   return g;
 };
-const paths = (g: MorphotypeGenome) => { const rig = solveRig(g); return { rig, paths: buildPaths(targetPose(rig, g, 0, false, { x: 0, y: 0 }), g, rig, false) }; };
+const paths = (g: MorphotypeGenome) => { const rig = solveRig(g); return { rig, paths: restPaths(g, rig) }; };
 
 describe('leg count: DNA', () => {
   it('count and the right arm round-trip; codes written before block 2 read as the body plan and one pose', () => {

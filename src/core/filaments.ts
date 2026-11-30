@@ -4,6 +4,7 @@
  * the code and land in the 3MF as the filaments to load.
  */
 import type { ColorKey } from './art/spec3d';
+import { rgb } from './palette';
 
 export interface FilamentColor { id: string; label: string; hex: string }
 
@@ -86,7 +87,6 @@ export function printKey(k: Ink): Ink {
 
 // ---------------------------------------------------------------- filaments for a printer
 
-const rgb = (hex: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
 /** Perceptual-ish distance (redmean) between two colours. */
 export function colorDistance(a: string, b: string): number {
   const [r1, g1, b1] = rgb(a), [r2, g2, b2] = rgb(b);

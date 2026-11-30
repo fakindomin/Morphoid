@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { dimensions as D, solveRig, withoutSculpt } from '../../core';
+import { withoutSculpt } from '../../core/genome';
+import { dimensions as D, solveRig } from '../../core/rig';
 import { PALETTES } from '../../core/palette';
 import { studio } from '../studio';
-import { clonePose, easePose, targetPose, type Pose } from '../../core/art/pose';
+import { clonePose, easePose, type Pose } from '../../core/art/pose';
+import { restPose } from '../../core/art/rest';
 import { buildPaths, rigSize } from '../../core/art/shapes';
 import { HEAT, type HeatLevel, type PrintReport } from '../../core/print';
 import { drawParts, drawSketch, HEAT_NAME, HEAT_SWATCH, insidePoly, type SketchMode, type SketchOutput } from '../sketch';
@@ -73,10 +75,6 @@ export function Canvas2D({ showBones, mode, report, hotTile, onHoverTile, onPick
   const [size, setSize] = useState({ w: 820, h: 520 });
   const { view: axis } = useViewOptions();
   const viewRef = useRef<View>({ w: 820, h: 520, scale: 4.6, cx: 410, ground: groundOf(520), lift: 0 });
-  const to = (x: number, y: number): readonly [number, number] => {
-    const v = viewRef.current;
-    return [v.cx - x * v.scale, v.ground - v.lift - y * v.scale] as const;
-  };
 
   useEffect(() => {
     let raf = 0;
@@ -117,7 +115,7 @@ export function Canvas2D({ showBones, mode, report, hotTile, onHoverTile, onPick
       const g = withoutSculpt(studio.getState().genome);
       const rig = solveRig(g);
       // the creature stands still: no breathing, the head does not follow the cursor
-      const tgt = targetPose(rig, g, 0, false, { x: 0, y: 0 });
+      const tgt = restPose(g, rig);
       if (!cur) cur = clonePose(tgt);
       const remaining = easePose(cur, tgt, 1 - Math.exp(-dt * 14));
       const hot = pointerTile.current ?? panelTile;

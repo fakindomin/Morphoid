@@ -319,15 +319,6 @@ export function nodeMatrix4(n: RigNode): number[] {
   return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, n.x, n.y, n.z, 1];
 }
 
-/** 2D side-view projection (drops Z). `mirrorX` for left-facing artwork. */
-export function project2D(n: RigNode, mirrorX = false): { x: number; y: number } {
-  return { x: mirrorX ? -n.x : n.x, y: n.y };
-}
-
-export function socketPosition(rig: Rig, socket: SocketId): RigNode {
-  return rig.nodes[SOCKET_NODE[socket]];
-}
-
 /**
  * Cosmetic idle motion (breathing). Returns per-node LOCAL deltas in mm that
  * accumulate down the hierarchy (a head delta also moves the muzzle). Contact

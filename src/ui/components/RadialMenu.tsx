@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
-import {
-  closedMenu, isActive, reduceMenu, viewMenu,
-  type MenuEvent, type MenuState, type Slice, type SocketId,
-} from '../../core';
+import { closedMenu, isActive, reduceMenu, viewMenu, type MenuEvent, type MenuState, type Slice } from '../../core/radial';
+import type { SocketId } from '../../core/rig';
 import { studio } from '../studio';
 import { makeThumb, type Thumb } from '../thumbs';
 

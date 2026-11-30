@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { BLOCKS, defaultGenome, mulberry32, randomGenome } from '../src/core/genome';
 import { solveRig } from '../src/core/rig';
-import { targetPose } from '../src/core/art/pose';
-import { buildPaths, SLOTS } from '../src/core/art/shapes';
+import { SLOTS } from '../src/core/art/shapes';
 import {
   GROUPS, PARTS, PRINT_SOLID_SLOTS, RENDER_ONLY_SLOTS, analyzePrint, fitPlan, planKind, planModular, planWhole,
   type PrintReport,
 } from '../src/core/print';
+import { restPaths } from '../src/core/art/rest';
 
 const geometry = (g: ReturnType<typeof defaultGenome>) => {
   const rig = solveRig(g);
-  return { rig, paths: buildPaths(targetPose(rig, g, 0, false, { x: 0, y: 0 }), g, rig, false) };
+  return { rig, paths: restPaths(g, rig) };
 };
 
 describe('element contract: 2D <-> 3D <-> print', () => {

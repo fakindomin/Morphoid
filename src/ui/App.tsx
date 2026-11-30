@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { solveRig } from '../core';
+import { useEffect, useState } from 'react';
+import { solveRig } from '../core/rig';
 import { Canvas2D } from './components/Canvas2D';
 import { Viewport3D } from './components/Viewport3D';
 import { DnaStrip } from './components/DnaStrip';
@@ -25,7 +25,7 @@ function initialTheme(): Theme {
 export function App() {
   const [theme, setTheme] = useState<Theme>(initialTheme);
   const [view, setView] = useState<ViewMode>('2d');
-  const { showBones, sketchMode, rolling, view: axis } = useViewOptions();
+  const { showBones, sketchMode, rolling } = useViewOptions();
   /** body element lit up on the sketch and in the left column (hovered in either) */
   const [hotTile, setHotTile] = useState<string | null>(null);
   /** a body element clicked on the sketch: the left column opens it */

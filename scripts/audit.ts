@@ -1,15 +1,14 @@
 /** npm run audit -- [N] [whole|modular] : print audit over the default genome and N random genomes. */
 import { defaultGenome, mulberry32, randomGenome, serialize } from '../src/core/genome';
 import { solveRig } from '../src/core/rig';
-import { targetPose } from '../src/core/art/pose';
-import { buildPaths } from '../src/core/art/shapes';
 import { analyzePrint, planModular, planWhole } from '../src/core/print';
+import { restPaths } from '../src/core/art/rest';
 
 const N = Number(process.argv[2] ?? 150);
 const MODE = process.argv[3] === 'modular' ? planModular() : planWhole();
 const run = (g: ReturnType<typeof defaultGenome>) => {
   const rig = solveRig(g);
-  return analyzePrint(buildPaths(targetPose(rig, g, 0, false, { x: 0, y: 0 }), g, rig, false), rig, MODE);
+  return analyzePrint(restPaths(g, rig), rig, MODE);
 };
 const stats = new Map<string, { n: number; max: number; example: string }>();
 let red = 0, yellow = 0;

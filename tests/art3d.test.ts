@@ -1,17 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { defaultGenome, mulberry32, randomGenome } from '../src/core/genome';
 import { solveRig } from '../src/core/rig';
-import { targetPose } from '../src/core/art/pose';
-import { buildPaths, SLOTS } from '../src/core/art/shapes';
+import { SLOTS } from '../src/core/art/shapes';
 import { appendageContacts, appendageUnits, buildParts3D, SPEC_3D, unitGap } from '../src/core/art/spec3d';
-import { parse } from '../src/core/genome/codec';
+import { parse } from '../src/core/genome';
 import { hostsOf, slabSd } from '../src/core/art/mounts';
 import { sdPolys } from '../src/core/bake/field';
 import { EYES } from '../src/core/art/shapes';
+import { restGeometry } from '../src/core/art/rest';
 
 const parts = (g: ReturnType<typeof defaultGenome>) => {
-  const rig = solveRig(g);
-  const paths = buildPaths(targetPose(rig, g, 0, false, { x: 0, y: 0 }), g, rig, false);
+  const { rig, paths } = restGeometry(g);
   return { rig, paths, parts: buildParts3D(paths, g, rig) };
 };
 

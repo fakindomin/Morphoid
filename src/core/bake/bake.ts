@@ -3,19 +3,18 @@
  * Pure TypeScript with typed arrays, so the same code runs in a Web Worker and in tests.
  */
 import type { MorphotypeGenome } from '../genome';
-import { solveRig } from '../rig';
-import { targetPose } from '../art/pose';
-import { buildPaths, type SlotId } from '../art/shapes';
+import { type SlotId } from '../art/shapes';
 import { buildParts3D, type Part3D } from '../art/spec3d';
 import { GROUPS, isSeparate, pieceOf, type PartGroup, type PrintPlan } from '../print';
 import { closeSmallHoles, restore } from './close';
-import { addPart, fuseParts, clipBelow, clipMid, gridDims, makeGrid, partBox } from './field';
+import { fuseParts, clipBelow, clipMid, gridDims, makeGrid, partBox } from './field';
 import { flipMesh, validateMesh, type MeshValidation } from './mesh';
 import { JOIN_MARGIN_MM, crop, cutAway, joinPart, newHostSockets, type HostSockets, type Joint } from './joint';
 import { paintMesh } from './paint';
 import { patternInk, printKey, type Ink } from '../filaments';
 import { smoothMesh } from './smooth';
 import { makeManifoldField, surfaceNets, type Grid3, type Mesh } from './surfacenets';
+import { restGeometry } from '../art/rest';
 
 export type BakeQuality = 'draft' | 'standard' | 'fine';
 export const VOXEL_MM: Record<BakeQuality, number> = { draft: 0.6, standard: 0.3, fine: 0.2 };
@@ -169,8 +168,7 @@ export function bake(
   inspect?: (grids: ReadonlyMap<string, Grid3>) => void,
 ): BakeResult {
   const t0 = performance.now();
-  const rig = solveRig(genome);
-  const paths = buildPaths(targetPose(rig, genome, 0, false, { x: 0, y: 0 }), genome, rig, false);
+  const { rig, paths } = restGeometry(genome);
   const all = buildParts3D(paths, genome, rig, true);
   const parts = all.filter((p) => p.thickness >= MIN_SOLID_MM);
   // too thin to be geometry: painted on the piece they belong to (3MF colour regions)

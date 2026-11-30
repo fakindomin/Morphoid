@@ -565,7 +565,7 @@ export function joinPart(
   });
   const cut = (pl: PegPlan): void => {
     // the part seats on the host surface: it loses what it shared with the host at this patch
-    const { nx, ny, h } = part;
+    const { nx, ny } = part;
     const host = hosts[pl.patch.host]!.grid;
     for (const idx of pl.patch.nodes) {
       const i = idx % nx, j = Math.floor(idx / nx) % ny, k = Math.floor(idx / (nx * ny));
@@ -581,7 +581,7 @@ export function joinPart(
   const tabNodes = new Set<number>();
   patches.forEach((patch, n) => { if (!(pegsOk && plans[n]) && patch.overlap) for (const idx of patch.nodes) tabNodes.add(idx); });
   {
-    const { nx, ny, nz, h } = part;
+    const { nx, ny, nz } = part;
     for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
       const idx = (k * ny + j) * nx + i;
       if (part.data[idx]! >= 0 || tabNodes.has(idx)) continue;
@@ -799,7 +799,7 @@ export function joinPart(
 
 /** Two parts printed separately that overlap without joining (a horn across an ear): the later one gives way. */
 export function cutAway(part: Grid3, other: Grid3): boolean {
-  const { nx, ny, nz, h } = part;
+  const { nx, ny, nz } = part;
   // only parts that really overlap pay for the check
   let touches = false;
   for (let k = 0; k < nz && !touches; k++) for (let j = 0; j < ny && !touches; j++) for (let i = 0; i < nx; i++) {

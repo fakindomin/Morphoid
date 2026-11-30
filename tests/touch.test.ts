@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { defaultGenome, mulberry32, parse, randomGenome, type MorphotypeGenome } from '../src/core/genome';
 import { solveRig } from '../src/core/rig';
-import { targetPose } from '../src/core/art/pose';
-import { buildPaths } from '../src/core/art/shapes';
 import { buildParts3D } from '../src/core/art/spec3d';
 import { touchesOf } from '../src/core/art/settle';
+import { restGeometry } from '../src/core/art/rest';
 
 /** Settling (2026-10-20): elements of different kinds do not grow into each other (art/settle.ts). */
 const overlaps = (g: MorphotypeGenome): string[] => {
-  const rig = solveRig(g);
-  const paths = buildPaths(targetPose(rig, g, 0, false, { x: 0, y: 0 }), g, rig, false);
+  const { rig, paths } = restGeometry(g);
   return touchesOf(buildParts3D(paths, g, rig)).filter((t) => t.depth < 0).map((t) => `${t.a}/${t.b}`);
 };
 

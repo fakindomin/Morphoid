@@ -2,14 +2,13 @@ import * as THREE from 'three';
 import type { MorphotypeGenome } from '../../core/genome';
 import { PALETTES } from '../../core/palette';
 import { isHex, patternInk, type Ink } from '../../core/filaments';
-import { solveRig, type NodeId } from '../../core/rig';
-import { targetPose } from '../../core/art/pose';
-import { buildPaths } from '../../core/art/shapes';
-import { buildParts3D, ctxFor, type ColorKey, type Part3D } from '../../core/art/spec3d';
+import { type NodeId } from '../../core/rig';
+import { buildParts3D, type ColorKey, type Part3D } from '../../core/art/spec3d';
 import type { Limb } from '../../core/art/limb';
 import { COAT_GLSL, type Coat } from '../../core/art/coat';
 import { widthAt } from '../../core/bake/field';
 import { groupOfSlot, pieceOf, type PartGroup, type PrintPlan, type PrintReport } from '../../core/print';
+import { restGeometry } from '../../core/art/rest';
 
 /** How far each separately printed piece slides away in the exploded view (mm at 100%). z is multiplied by the piece's side. */
 const OFFSET: Record<PartGroup, [number, number, number]> = {
@@ -165,8 +164,7 @@ export function previewColors(palette: number): (k: Ink) => THREE.Color {
 }
 
 export function buildModel(genome: MorphotypeGenome, plan: PrintPlan, report: PrintReport): Model {
-  const rig = solveRig(genome);
-  const paths = buildPaths(targetPose(rig, genome, 0, false, { x: 0, y: 0 }), genome, rig, false);
+  const { rig, paths } = restGeometry(genome);
   const parts = buildParts3D(paths, genome, rig);
   const colors = previewColors(genome.palette!.index!);
   const mats = new Map<Ink, THREE.MeshStandardMaterial>();
