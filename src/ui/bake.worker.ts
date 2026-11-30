@@ -2,6 +2,7 @@
 import { bake, type BakeQuality } from '../core/bake/bake';
 import type { MorphotypeGenome } from '../core/genome';
 import type { PrintPlan } from '../core/print';
+import { errorText } from './errorText';
 
 interface Req { id: number; genome: MorphotypeGenome; plan: PrintPlan; quality: BakeQuality }
 
@@ -17,6 +18,6 @@ self.onmessage = (e: MessageEvent<Req>): void => {
     self.postMessage({ type: 'result', id, result }, transfer);
   } catch (err) {
     const memory = err instanceof RangeError;
-    self.postMessage({ type: 'error', id, message: memory ? 'Za mało pamięci na tę dokładność. Wybierz Standard albo Szkic.' : err instanceof Error ? err.message : String(err) });
+    self.postMessage({ type: 'error', id, message: memory ? 'Za mało pamięci na tę dokładność. Wybierz Standard albo Szkic.' : errorText(err) });
   }
 };

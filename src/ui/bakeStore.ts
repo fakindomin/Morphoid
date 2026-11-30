@@ -1,7 +1,7 @@
-import { useSyncExternalStore } from 'react';
 import type { BakeProgress, BakeQuality, BakeResult } from '../core/bake/bake';
 import { BakeCrash, runBake, type BakeHandle } from './bakeClient';
 import { studio } from './studio';
+import { externalStore } from './externalStore';
 
 export const signatureOf = (code: string, separate: readonly string[]): string => `${code}|${[...separate].sort().join(',')}`;
 
@@ -24,15 +24,14 @@ export interface BakeJob {
 /** Prints come out at Standard (0.3 mm grid): fine enough for every detail, quick, and safe on any device's memory. */
 const defaultQuality = (): BakeQuality => 'standard';
 
-let job: BakeJob = {
+const store = externalStore<BakeJob>({
   status: 'idle', quality: defaultQuality(), startedAt: 0, progress: null, result: null, signature: null,
   error: null, notice: null, showBaked: true, finishedCount: 0,
-};
+});
 const LIGHTER: Partial<Record<BakeQuality, BakeQuality>> = { fine: 'standard', standard: 'draft' };
 const NAME: Record<BakeQuality, string> = { draft: 'Szkic', standard: 'Standard', fine: 'Dokładny' };
 let handle: BakeHandle | null = null;
-const listeners = new Set<() => void>();
-const set = (patch: Partial<BakeJob>): void => { job = { ...job, ...patch }; listeners.forEach((l) => l()); };
+const { get: job, set } = store;
 const TITLE = 'Morphoid Studio';
 
 function run(quality: BakeQuality): void {
@@ -46,7 +45,7 @@ function run(quality: BakeQuality): void {
   });
   handle = h;
   h.promise
-    .then((result) => { if (handle === h) set({ status: 'done', result, signature, progress: null, showBaked: true, finishedCount: job.finishedCount + 1 }); })
+    .then((result) => { if (handle === h) set({ status: 'done', result, signature, progress: null, showBaked: true, finishedCount: job().finishedCount + 1 }); })
     .catch((e: Error) => {
       if (handle !== h || e.message === 'cancelled') return;
       handle = null;
@@ -64,22 +63,22 @@ function run(quality: BakeQuality): void {
 }
 
 export const bakeStore = {
-  get: (): BakeJob => job,
-  subscribe(l: () => void): () => void { listeners.add(l); return () => listeners.delete(l); },
+  get: store.get,
+  subscribe: store.subscribe,
   setQuality(quality: BakeQuality): void { set({ quality }); },
   setShowBaked(showBaked: boolean): void { set({ showBaked }); },
 
   start(): void {
     set({ notice: null });
-    run(job.quality);
+    run(job().quality);
   },
 
   cancel(): void {
     handle?.cancel();
     handle = null;
     document.title = TITLE;
-    set({ status: job.result ? 'done' : 'idle', progress: null });
+    set({ status: job().result ? 'done' : 'idle', progress: null });
   },
 };
 
-export const useBake = (): BakeJob => useSyncExternalStore(bakeStore.subscribe, bakeStore.get);
+export const useBake = store.use;

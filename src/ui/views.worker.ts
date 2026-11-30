@@ -1,8 +1,8 @@
 /// <reference lib="webworker" />
-import { buildParts3D } from '../core/art/spec3d';
 import { projectViews } from '../core/art/views';
 import type { MorphotypeGenome } from '../core/genome';
-import { restGeometry } from '../core/art/rest';
+import { restParts } from '../core/art/rest';
+import { errorText } from './errorText';
 
 interface Req { key: string; genome: MorphotypeGenome }
 
@@ -10,9 +10,8 @@ interface Req { key: string; genome: MorphotypeGenome }
 self.onmessage = (e: MessageEvent<Req>): void => {
   const { key, genome } = e.data;
   try {
-    const { rig, paths } = restGeometry(genome);
-    self.postMessage({ key, views: projectViews(buildParts3D(paths, genome, rig)) });
+    self.postMessage({ key, views: projectViews(restParts(genome)) });
   } catch (err) {
-    self.postMessage({ key, error: err instanceof Error ? err.message : String(err) });
+    self.postMessage({ key, error: errorText(err) });
   }
 };

@@ -10,7 +10,8 @@
  * Masses are placed in the torso's own frame as shares of its length L, girth G (height) and width W, then turned
  * with the torso's tilt. Their radii stay axis-aligned: the tilt is a few degrees.
  */
-import { limbBox, limbSd, type Cone, type Dome, type Limb, type V3 } from './limb';
+import { limbBox, limbSd, type Cone, type Dome, type Limb } from './limb';
+import type { V3 } from '../vec';
 import type { XY } from './path';
 import { FINE_ZERO, fineScale, type MorphotypeGenome } from '../genome';
 

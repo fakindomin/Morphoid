@@ -14,10 +14,12 @@
     "noEmit": true,
     "isolatedModules": true,
     "resolveJsonModule": true,
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "noUnusedLocals": true
   },
   "include": [
     "src",
-    "tests"
+    "tests",
+    "scripts"
   ]
 }

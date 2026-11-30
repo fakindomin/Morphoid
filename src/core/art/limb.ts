@@ -12,8 +12,8 @@
  * sketch and the solid are one shape.
  */
 import { Path, polygon, type XY } from './path';
+import type { V3 } from '../vec';
 
-export type V3 = [number, number, number];
 export interface Cone { a: V3; b: V3; ra: number; rb: number }
 /** Upper half of an ellipsoid centred on the bed (c[1] = 0): radii along x, y, z. */
 export interface Dome { c: V3; r: V3 }

@@ -1,4 +1,7 @@
-/** Writes registry.lock.json: run after adding a variant, commit with it. Refuses to drop or redefine a number. */
+/**
+ * Writes registry.lock.json: run after adding a variant, commit it with the change. Refuses to drop or redefine a number.
+ *   npm run lock
+ */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { lockOf, lockViolations, registry, type Lock } from '../src/core/catalog/registry';
 

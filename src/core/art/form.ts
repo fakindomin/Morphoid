@@ -14,8 +14,8 @@
 import type { MorphotypeGenome } from '../genome';
 import { dimensions as D, type Rig } from '../rig';
 import type { Part3D } from './spec3d';
+import { norm, type V3 } from '../vec';
 
-export type V3 = [number, number, number];
 export interface Cut { n: V3; o: V3; r: number }
 
 export const LANG = { round: 0, square: 1, sharp: 2 } as const;
@@ -37,8 +37,6 @@ export function langOf(g: MorphotypeGenome, rig: Rig): Lang {
   const skull = g.head?.skull ?? 0;
   return skull === 1 ? LANG.sharp : skull === 2 ? LANG.square : LANG.round;
 }
-
-const norm = (v: V3): V3 => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 
 /** Smooth maximum (intersection) of two distances with an edge radius r. */
 export const smax = (a: number, b: number, r: number): number => {

@@ -8,6 +8,7 @@
  */
 import type { Grid3 } from './surfacenets';
 import { BIG } from './field';
+import { add, cross, dot, norm, type V3 } from '../vec';
 
 /** Gap between peg and socket on every side (mm). 0.2 mm slides in by hand on a P1S with a 0.4 mm nozzle. */
 export const CLEARANCE_MM = 0.2;
@@ -55,11 +56,6 @@ export interface Joint {
   host: number;
 }
 
-type V3 = [number, number, number];
-const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const norm = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-const add = (a: V3, b: V3, s = 1): V3 => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
 
 /** Trilinear sample of a grid at a world point; BIG outside. */
 export function sample(g: Grid3, x: number, y: number, z: number): number {
