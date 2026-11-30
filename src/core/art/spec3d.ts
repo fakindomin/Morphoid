@@ -15,7 +15,7 @@ import { armSpecOf, EYES, eyelids, LIP_R, WHISKER_TURN, insectHips, insectLegW, 
 import type { XY } from './path';
 import { typeSize } from './pose';
 import { armLimb, armZ, insectLimb, legLimb, legSpecOf, legTops, mergeLimbs, octopusLimb, prolegLimb, type Cone, type Dome, type Limb } from './limb';
-import { blendGroup, edgesOf, sdPolys, slabDist, type Edge } from '../bake/field';
+import { blendGroup, edgesOf, sdPolys, type Edge } from '../bake/field';
 import { neckLimb, sculptOf, trunkLimb } from './anatomy';
 import { hostsOf, mountAt, skinZ, slabSd, type Host } from './mounts';
 import { cutPlanes, langOf, speakLanguage, type Cut } from './form';

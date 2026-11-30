@@ -1,6 +1,6 @@
-import { useSyncExternalStore } from 'react';
 import type { PreviewSolid } from '../core/bake/preview';
 import { studio } from './studio';
+import { externalStore } from './externalStore';
 
 /**
  * Keeps the 3D preview's solid in step with the model: after every change (a short pause first, so a burst of clicks
@@ -28,9 +28,8 @@ const DRAFT = [1.0];
 const SMOOTH = [0.28];
 const DEBOUNCE_MS = 200;
 
-let job: PreviewJob = { solid: null, code: null, palette: 0, busy: false, quality: 'draft', error: null };
-const listeners = new Set<() => void>();
-const set = (patch: Partial<PreviewJob>): void => { job = { ...job, ...patch }; listeners.forEach((l) => l()); };
+const store = externalStore<PreviewJob>({ solid: null, code: null, palette: 0, busy: false, quality: 'draft', error: null });
+const { get: job, set } = store;
 
 let worker: Worker | null = null;
 let timer = 0;
@@ -39,7 +38,7 @@ let active = 0;
 
 function run(smooth = false): void {
   const code = studio.code();
-  if (!smooth && code === job.code && !job.busy) return;
+  if (!smooth && code === job().code && !job().busy) return;
   const voxels = smooth ? SMOOTH : DRAFT, palette = studio.getState().genome.palette!.index!;
   worker?.terminate();
   const id = ++seq;
@@ -61,23 +60,23 @@ function run(smooth = false): void {
 const schedule = (): void => {
   if (!active) return;
   clearTimeout(timer);
-  if (studio.code() === job.code && !job.busy) return; // a name or a print option changed, not the creature
-  if (studio.code() !== job.code) set({ busy: true, quality: 'draft' });
+  if (studio.code() === job().code && !job().busy) return; // a name or a print option changed, not the creature
+  if (studio.code() !== job().code) set({ busy: true, quality: 'draft' });
   timer = window.setTimeout(() => run(), DEBOUNCE_MS);
 };
 studio.subscribe(schedule);
 
 export const previewStore = {
-  get: (): PreviewJob => job,
-  subscribe(l: () => void): () => void { listeners.add(l); return () => listeners.delete(l); },
+  get: store.get,
+  subscribe: store.subscribe,
   /** build the fine, smooth solid of the current model (the draft stays on screen until it is ready) */
-  smooth(): void { if (active && job.quality === 'draft') { clearTimeout(timer); run(true); } },
+  smooth(): void { if (active && job().quality === 'draft') { clearTimeout(timer); run(true); } },
   /** the 3D view is on screen: keep the solid up to date (nothing is built while only the 2D sketch is shown) */
   attach(): () => void {
     active++;
-    if (studio.code() !== job.code) run();
-    return () => { active--; if (!active) { clearTimeout(timer); worker?.terminate(); worker = null; if (job.busy) set({ busy: false, quality: job.code === studio.code() && job.quality === 'smooth' ? 'smooth' : 'draft' }); } };
+    if (studio.code() !== job().code) run();
+    return () => { active--; if (!active) { clearTimeout(timer); worker?.terminate(); worker = null; if (job().busy) set({ busy: false, quality: job().code === studio.code() && job().quality === 'smooth' ? 'smooth' : 'draft' }); } };
   },
 };
 
-export const usePreview = (): PreviewJob => useSyncExternalStore(previewStore.subscribe, previewStore.get);
+export const usePreview = store.use;

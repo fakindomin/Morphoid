@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import { createStudioStore, parse, type StudioState } from '../core';
+import { parse } from '../core/genome';
+import { createStudioStore, type StudioState } from '../core/store';
 
 const initial = (() => {
   try {

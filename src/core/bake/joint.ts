@@ -8,6 +8,7 @@
  */
 import type { Grid3 } from './surfacenets';
 import { BIG } from './field';
+import { add, cross, dot, norm, type V3 } from '../vec';
 
 /** Gap between peg and socket on every side (mm). 0.2 mm slides in by hand on a P1S with a 0.4 mm nozzle. */
 export const CLEARANCE_MM = 0.2;
@@ -55,11 +56,6 @@ export interface Joint {
   host: number;
 }
 
-type V3 = [number, number, number];
-const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const norm = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-const add = (a: V3, b: V3, s = 1): V3 => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
 
 /** Trilinear sample of a grid at a world point; BIG outside. */
 export function sample(g: Grid3, x: number, y: number, z: number): number {
@@ -565,7 +561,7 @@ export function joinPart(
   });
   const cut = (pl: PegPlan): void => {
     // the part seats on the host surface: it loses what it shared with the host at this patch
-    const { nx, ny, h } = part;
+    const { nx, ny } = part;
     const host = hosts[pl.patch.host]!.grid;
     for (const idx of pl.patch.nodes) {
       const i = idx % nx, j = Math.floor(idx / nx) % ny, k = Math.floor(idx / (nx * ny));
@@ -581,7 +577,7 @@ export function joinPart(
   const tabNodes = new Set<number>();
   patches.forEach((patch, n) => { if (!(pegsOk && plans[n]) && patch.overlap) for (const idx of patch.nodes) tabNodes.add(idx); });
   {
-    const { nx, ny, nz, h } = part;
+    const { nx, ny, nz } = part;
     for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
       const idx = (k * ny + j) * nx + i;
       if (part.data[idx]! >= 0 || tabNodes.has(idx)) continue;
@@ -799,7 +795,7 @@ export function joinPart(
 
 /** Two parts printed separately that overlap without joining (a horn across an ear): the later one gives way. */
 export function cutAway(part: Grid3, other: Grid3): boolean {
-  const { nx, ny, nz, h } = part;
+  const { nx, ny, nz } = part;
   // only parts that really overlap pay for the check
   let touches = false;
   for (let k = 0; k < nz && !touches; k++) for (let j = 0; j < ny && !touches; j++) for (let i = 0; i < nx; i++) {

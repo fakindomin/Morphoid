@@ -76,3 +76,16 @@ Automat `reduceMenu(state, event) → { state, effects }`. Zdarzenia: `open`, `p
 - Wejście do podmenu: WSTECZ pojawia się pod kursorem i cofa o poziom.
 - Wybór liścia: zatwierdza zmianę, pierścień pokazuje tylko WSTECZ pod kursorem, a jego kliknięcie **cofa wybór** (`revert`) i wraca na poziom liścia.
 - Ujednolica to dwa różne zachowania z makiet (landing vs studio 2D).
+
+## Konwencje kodu
+
+- **Importy z rdzenia:** katalogi z `index.ts` (`core/genome`, `core/rig`, `core/print`, `core/radial`) importujemy przez ten
+  plik, nigdy przez ich pliki wewnętrzne; `core/art` i `core/bake` importujemy plik po pliku. Nie ma zbiorczego `core/index.ts`.
+- **Poza spoczynkowa:** wszystko, co drukujemy, pieczemy, audytujemy albo rzutujemy, bierze stwora z `core/art/rest.ts`
+  (`restPose`, `restPaths`, `restGeometry`, `restParts`), a nie składa `targetPose(...)` + `buildPaths(...)` samodzielnie.
+- **Kolory hex:** `rgb`, `toHex`, `mix` z `core/palette.ts`; wektory 3D: `V3`, `dot`, `cross`, `norm`, `add` z `core/vec.ts`.
+- **Stan UI poza Reactem** (`bakeStore`, `previewStore`, `viewOptions`): `externalStore` z `ui/externalStore.ts`;
+  błędy z workerów jako tekst przez `ui/errorText.ts`.
+- **Skrypty deweloperskie** (`scripts/`): wspólne pomocniki w `scripts/lib.ts`, opis „co robi + jak uruchomić” na górze
+  każdego pliku, lista w `scripts/README.md`. `npm run typecheck` sprawdza też skrypty; nieużywane zmienne i importy są błędem.
+- **Język:** kod i komentarze po angielsku, wszystko, co widzi użytkownik, po polsku („Pysk”, nigdy „twarz”).

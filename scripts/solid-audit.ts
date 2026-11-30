@@ -1,10 +1,14 @@
-/** npx vite-node scripts/solid-audit.ts [N] [seed] : holes / shells / handles over N random Morphoids, whole AND modular (draft bake). */
+/**
+ * Holes, shells and handles over N random Morphoids, printed whole AND modular (draft bake).
+ *   npx vite-node scripts/solid-audit.ts [N=300] [seed=2025]
+ */
 import { defaultGenome, mulberry32, randomGenome, serialize, type MorphotypeGenome } from '../src/core/genome';
 import { planModular, planWhole } from '../src/core/print';
 import { bake } from '../src/core/bake/bake';
+import { numArg } from './lib';
 
-const N = Number(process.argv[2] ?? 300);
-const rnd = mulberry32(Number(process.argv[3] ?? 2025));
+const N = numArg(0, 300);
+const rnd = mulberry32(numArg(1, 2025));
 const genomes: MorphotypeGenome[] = [defaultGenome(), ...Array.from({ length: N }, () => randomGenome(rnd))];
 for (const [name, plan] of [['CAŁOŚĆ', planWhole()], ['MODUŁY', planModular()]] as const) {
   const t0 = performance.now();

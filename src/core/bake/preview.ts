@@ -4,9 +4,6 @@
  * solid without pegs, sockets or bed cuts, and print-only aids (the whisker pad) are left out.
  */
 import type { MorphotypeGenome } from '../genome';
-import { solveRig } from '../rig';
-import { targetPose } from '../art/pose';
-import { buildPaths } from '../art/shapes';
 import { buildParts3D } from '../art/spec3d';
 import { patternInk, type Ink } from '../filaments';
 import { BLEND_MM, CARVE_BLEND_MM, INSET_BLEND_MM, MIN_SOLID_MM, SMOOTH_MOVE } from './bake';
@@ -15,6 +12,7 @@ import { flipMesh, validateMesh } from './mesh';
 import { painter } from './paint';
 import { smoothMesh } from './smooth';
 import { surfaceNets, type Grid3 } from './surfacenets';
+import { restGeometry } from '../art/rest';
 
 /** Voxel size (mm) of the preview: fine enough for teeth and the coat, quick enough for every click. */
 export const PREVIEW_VOXEL_MM = 0.4;
@@ -35,8 +33,7 @@ export interface PreviewSolid {
 
 export function previewSolid(genome: MorphotypeGenome, h = PREVIEW_VOXEL_MM): PreviewSolid {
   const t0 = performance.now();
-  const rig = solveRig(genome);
-  const paths = buildPaths(targetPose(rig, genome, 0, false, { x: 0, y: 0 }), genome, rig, false);
+  const { rig, paths } = restGeometry(genome);
   const all = buildParts3D(paths, genome, rig);
   const parts = all.filter((p) => p.thickness >= MIN_SOLID_MM);
   // a fixed budget of cells: a big creature (long wings, a tall stand) gets a slightly coarser preview instead of a heavy one

@@ -3,10 +3,9 @@ import { defaultGenome, parse, serialize, type MorphotypeGenome } from '../src/c
 import { planModular, planWhole } from '../src/core/print';
 import { bake } from '../src/core/bake/bake';
 import { solveRig } from '../src/core/rig';
-import { targetPose } from '../src/core/art/pose';
-import { buildPaths } from '../src/core/art/shapes';
 import { buildParts3D } from '../src/core/art/spec3d';
 import { partBox } from '../src/core/bake/field';
+import { restPaths } from '../src/core/art/rest';
 
 /** Spread wings (2026-10-20): gene W's third digit leans the wings out sideways from upright. */
 const winged = (type: number, spread: number): MorphotypeGenome => {
@@ -16,7 +15,7 @@ const winged = (type: number, spread: number): MorphotypeGenome => {
 };
 const wingBox = (g: MorphotypeGenome) => {
   const rig = solveRig(g);
-  const parts = buildParts3D(buildPaths(targetPose(rig, g, 0, false, { x: 0, y: 0 }), g, rig, false), g, rig);
+  const parts = buildParts3D(restPaths(g, rig), g, rig);
   return partBox(parts.find((p) => p.slot === 'wingNear' && p.side > 0)!);
 };
 

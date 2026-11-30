@@ -20,8 +20,6 @@ export interface Mesh {
   cells?: Int32Array;
 }
 
-export const gridIndex = (g: Pick<Grid3, 'nx' | 'ny'>, i: number, j: number, k: number): number => (k * g.ny + j) * g.nx + i;
-
 const CORNERS: readonly (readonly [number, number, number])[] = [
   [0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1],
 ];

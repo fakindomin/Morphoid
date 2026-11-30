@@ -1,4 +1,3 @@
-import { useSyncExternalStore } from 'react';
 import { previewStore } from './previewStore';
 import { storage } from './studio';
 
@@ -8,6 +7,7 @@ import { storage } from './studio';
  */
 import type { SketchMode } from './sketch';
 import type { ViewId } from '../core/art/views';
+import { externalStore } from './externalStore';
 
 export type { SketchMode, ViewId };
 export interface ViewOptions {
@@ -25,7 +25,7 @@ export interface ViewOptions {
 }
 
 const SKETCH_KEY = 'morphoid.sketchMode', GREY_KEY = 'morphoid.grey', SPIN_KEY = 'morphoid.spin';
-let state: ViewOptions = {
+const store = externalStore<ViewOptions>({
   sketchMode: storage.get(SKETCH_KEY) === 'color' ? 'color' : 'print',
   showBones: false,
   grey: storage.get(GREY_KEY) === '1',
@@ -33,25 +33,24 @@ let state: ViewOptions = {
   rolling: false,
   view: 'side',
   spin: storage.get(SPIN_KEY) !== '0',
-};
-const listeners = new Set<() => void>();
-const set = (patch: Partial<ViewOptions>): void => { state = { ...state, ...patch }; listeners.forEach((l) => l()); };
+});
+const { get: state, set } = store;
 
 export const viewOptions = {
-  get: (): ViewOptions => state,
-  subscribe(l: () => void): () => void { listeners.add(l); return () => listeners.delete(l); },
+  get: store.get,
+  subscribe: store.subscribe,
   setSketchMode(m: SketchMode): void { storage.set(SKETCH_KEY, m); set({ sketchMode: m }); },
   setShowBones(on: boolean): void { set({ showBones: on }); },
   setGrey(on: boolean): void { storage.set(GREY_KEY, on ? '1' : '0'); set({ grey: on }); },
   setView(v: ViewId): void { set({ view: v }); },
   setSpin(on: boolean): void { storage.set(SPIN_KEY, on ? '1' : '0'); set({ spin: on }); },
-  recenter(): void { set({ recenter: state.recenter + 1 }); },
+  recenter(): void { set({ recenter: state().recenter + 1 }); },
   /**
    * Draw a new creature with a short, visible roll: the dice spin first, then the creature changes, and the roll ends
    * only when its new shape is on screen (the 3D solid takes a moment), so nobody clicks twice thinking nothing happened.
    */
   roll(change: () => void): void {
-    if (state.rolling) return;
+    if (state().rolling) return;
     set({ rolling: true });
     const t0 = performance.now();
     window.setTimeout(() => {
@@ -67,4 +66,4 @@ export const viewOptions = {
 };
 const ROLL_LEAD_MS = 350, MIN_ROLL_MS = 750, MAX_ROLL_MS = 8000;
 
-export const useViewOptions = (): ViewOptions => useSyncExternalStore(viewOptions.subscribe, viewOptions.get);
+export const useViewOptions = store.use;

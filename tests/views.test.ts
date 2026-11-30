@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { PRESETS, presetGenome } from '../src/core/genome';
 import { solveRig } from '../src/core/rig';
-import { targetPose } from '../src/core/art/pose';
-import { buildPaths } from '../src/core/art/shapes';
 import { buildParts3D } from '../src/core/art/spec3d';
 import { projectViews, spanAt, VIEWS } from '../src/core/art/views';
+import { restPaths } from '../src/core/art/rest';
 
 const extent = (rings: (readonly (readonly [number, number])[])[][]): { u: number; v: number } => {
   let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
@@ -15,7 +14,7 @@ const extent = (rings: (readonly (readonly [number, number])[])[][]): { u: numbe
 describe('2D views (side, front, top)', () => {
   const g = presetGenome(PRESETS.find((p) => p.id === 'dog')!);
   const rig = solveRig(g);
-  const parts = buildParts3D(buildPaths(targetPose(rig, g, 0, false, { x: 0, y: 0 }), g, rig, false), g, rig);
+  const parts = buildParts3D(restPaths(g, rig), g, rig);
   const views = projectViews(parts);
 
   it('shows the body in every view, each part with its own outline', () => {

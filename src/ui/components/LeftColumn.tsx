@@ -1,4 +1,6 @@
-import { PRESETS, blockDef, dimensions as D, presetGenome, serialize, type EnumField, type Op } from '../../core';
+import { PRESETS, blockDef, presetGenome, serialize, type EnumField } from '../../core/genome';
+import type { Op } from '../../core/radial';
+import { dimensions as D } from '../../core/rig';
 import { PALETTES } from '../../core/palette';
 import { useEffect, useRef, useState } from 'react';
 import { studio, useStudioState } from '../studio';

@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { defaultGenome, describeGene, parse, randomGenome, serialize, mulberry32, setField, GENES } from '../src/core';
+import { defaultGenome, describeGene, parse, randomGenome, serialize, mulberry32, setField, GENES } from '../src/core/genome';
 import { COLOR_TARGETS, FILAMENT_COLORS, filamentPlan, inkOf, patternInk } from '../src/core/filaments';
 import { buildParts3D } from '../src/core/art/spec3d';
 import { solveRig } from '../src/core/rig';
-import { targetPose } from '../src/core/art/pose';
-import { buildPaths } from '../src/core/art/shapes';
 import { paintCode, bambuConfig } from '../src/core/bake/threemf';
+import { restPaths } from '../src/core/art/rest';
 
 const red = FILAMENT_COLORS.findIndex((c) => c.id === 'red') + 1;
 const blue = FILAMENT_COLORS.findIndex((c) => c.id === 'cobalt') + 1;
@@ -49,7 +48,7 @@ describe('element colours in the DNA', () => {
 describe('element colours on the model', () => {
   const partsOf = (g: ReturnType<typeof defaultGenome>) => {
     const rig = solveRig(g);
-    return buildParts3D(buildPaths(targetPose(rig, g, 0, false, { x: 0, y: 0 }), g, rig, false), g, rig);
+    return buildParts3D(restPaths(g, rig), g, rig);
   };
 
   it('the picked colour goes on the element only; eye whites and the nose keep theirs', () => {

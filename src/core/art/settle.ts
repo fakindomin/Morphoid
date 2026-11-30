@@ -9,9 +9,9 @@ import type { MorphotypeGenome } from '../genome';
 import { dimensions as D, settleHook, type Nudge, type Rig } from '../rig';
 import { edgesOf, partBox, type Edge } from '../bake/field';
 import { slabSd } from './mounts';
-import { targetPose } from './pose';
-import { buildPaths, type SlotId } from './shapes';
+import type { SlotId } from './shapes';
 import { buildParts3D, type Part3D } from './spec3d';
+import { restPaths } from './rest';
 
 /** Elements that may not touch each other (the body masses and the face's details are their hosts, not neighbours). */
 const ELEMENTS = new Set<string>([
@@ -114,7 +114,7 @@ function looseKinds(parts: Part3D[], kinds: Set<string>): Set<string> {
 
 /** The 3D parts of a rig as it stands (the neutral pose the print and the sketch use). */
 function model(g: MorphotypeGenome, rig: Rig): Part3D[] {
-  const paths = buildPaths(targetPose(rig, g, 0, false, { x: 0, y: 0 }), g, rig, false);
+  const paths = restPaths(g, rig);
   return buildParts3D(paths, g, rig);
 }
 

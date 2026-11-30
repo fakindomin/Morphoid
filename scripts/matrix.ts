@@ -1,14 +1,14 @@
-/** npx vite-node scripts/matrix.ts : which element variants x sizes need supports (support area per part, mm^2). */
-import { defaultGenome, BLOCKS, setField, type BlockId } from '../src/core/genome';
-import { solveRig } from '../src/core/rig';
-import { targetPose } from '../src/core/art/pose';
-import { buildPaths } from '../src/core/art/shapes';
-import { analyzePrint, planWhole } from '../src/core/print';
+/**
+ * Which element variants x sizes need supports (extra support area per part over the default Morphoid, mm^2).
+ *   npx vite-node scripts/matrix.ts
+ */
+import { defaultGenome, BLOCKS, setField, type BlockId, type MorphotypeGenome } from '../src/core/genome';
+import { planWhole } from '../src/core/print';
+import { printReport } from './lib';
 
 const plan = { ...planWhole(), supports: 'avoid' as const };
-const area = (g: ReturnType<typeof defaultGenome>) => {
-  const rig = solveRig(g);
-  const rep = analyzePrint(buildPaths(targetPose(rig, g, 0, false, { x: 0, y: 0 }), g, rig, false), rig, plan);
+const area = (g: MorphotypeGenome) => {
+  const rep = printReport(g, plan);
   const m = new Map<string, number>();
   for (const i of rep.issues) if (i.area) m.set(i.part, (m.get(i.part) ?? 0) + i.area);
   return m;

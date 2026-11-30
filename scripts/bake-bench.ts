@@ -1,4 +1,7 @@
-/** npx vite-node scripts/bake-bench.ts : bake time / mesh size per quality for the default Morphoid and a random one. */
+/**
+ * Bake time and mesh size per quality, for the default Morphoid and a random one.
+ *   npx vite-node scripts/bake-bench.ts
+ */
 import { defaultGenome, mulberry32, randomGenome } from '../src/core/genome';
 import { planWhole } from '../src/core/print';
 import { bake, type BakeQuality } from '../src/core/bake/bake';

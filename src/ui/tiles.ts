@@ -1,4 +1,4 @@
-import type { BlockId } from '../core';
+import type { BlockId } from '../core/genome';
 
 export interface TileField {
   block: BlockId; field: string; label: string;

@@ -14,6 +14,8 @@ npm run build
 
 npx vite-node scripts/bake-bench.ts   # bake time / size per quality
 npm run audit -- 200 whole    # print audit over random Morphoids (or: modular)
+npm run snapshot -- out.json full   # fingerprint of every output: compare before/after a refactor
+# all developer scripts: scripts/README.md
 
 Docs: `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `docs/ELEMENT_CONTRACT.md` (the 2D↔3D↔print rule).
 

@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { defaultGenome, mulberry32, randomGenome } from '../src/core/genome';
 import { dimensions as D, solveRig } from '../src/core/rig';
-import { targetPose } from '../src/core/art/pose';
-import { buildPaths } from '../src/core/art/shapes';
 import { buildParts3D } from '../src/core/art/spec3d';
 import { analyzePrint, planWhole } from '../src/core/print';
 import { bake } from '../src/core/bake/bake';
+import { restPaths } from '../src/core/art/rest';
 
 const withHands = (g: ReturnType<typeof defaultGenome>, type: number, length: number, dir: number) => {
   g.hands = { type, length, dir };
@@ -18,7 +17,7 @@ describe('arms with hands (gene X)', () => {
     for (let i = 0; i < 300; i++) {
       const g = withHands(randomGenome(r), 1 + (i % 3), Math.floor(r() * 6), Math.floor(r() * 3));
       const rig = solveRig(g), plan = rig.dims.plan;
-      const paths = buildPaths(targetPose(rig, g, 0, false, { x: 0, y: 0 }), g, rig, false);
+      const paths = restPaths(g, rig);
       const hands = paths.hands.flatten(6).flat();
       if (!D.hasArms(plan)) { expect(hands.length).toBe(0); continue; }
       expect(hands.length).toBeGreaterThan(0);

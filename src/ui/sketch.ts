@@ -13,6 +13,7 @@ import { HEAT, heatAt, type HeatLevel, type PrintReport } from '../core/print';
 import { SLOT_TILE } from './tiles';
 import type { ColorKey } from '../core/art/spec3d';
 import { inkOf, isHex, type ElementColors, type Ink } from '../core/filaments';
+import { mix } from '../core/palette';
 
 export type SketchMode = 'color' | 'print';
 
@@ -43,9 +44,6 @@ const GHOSTED = new Set<string>(['torso', 'neck']);
 const GHOST_FADE = 7;
 const isLimb = (id: string): boolean => !id.endsWith('Far') && (id.startsWith('leg') || id === 'hands' || id === 'claws' || id === 'toes');
 
-const hex = (h: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
-const toHex = (c: readonly number[]): string => '#' + c.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
-export const mix = (a: string, b: string, k: number): string => { const p = hex(a), q = hex(b); return toHex(p.map((v, i) => v + (q[i]! - v) * k)); };
 
 const polyArea = (p: readonly XY[]): number => {
   let a = 0;

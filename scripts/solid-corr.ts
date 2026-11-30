@@ -1,11 +1,17 @@
-/** Which genome values go with body-shell / body-hole failures? (draft bake, whole print, body piece only) */
+/**
+ * Which genome values go with body-shell / body-hole failures? (draft bake, whole print, body piece only.) Writes the
+ * failing rows as JSON for solid-why.ts.
+ *   npx vite-node scripts/solid-corr.ts [N=400] [rows.json=/tmp/solid-rows.json]
+ */
 import { writeFileSync } from 'node:fs';
-import { BLOCKS, defaultGenome, mulberry32, randomGenome, serialize } from '../src/core/genome';
+import { BLOCKS, fieldRange, mulberry32, randomGenome, serialize, type MorphotypeGenome } from '../src/core/genome';
 import { planWhole } from '../src/core/print';
 import { bake } from '../src/core/bake/bake';
-const N = Number(process.argv[2] ?? 400);
+import { arg, numArg } from './lib';
+
+const N = numArg(0, 400);
 const rnd = mulberry32(2025);
-const rows: { g: ReturnType<typeof defaultGenome>; shells: number; genus: number }[] = [];
+const rows: { g: MorphotypeGenome; shells: number; genus: number }[] = [];
 for (let i = 0; i < N; i++) {
   const g = randomGenome(rnd);
   const body = bake(g, planWhole(), 'draft').pieces.find((p) => p.id === 'body')!;
@@ -19,7 +25,7 @@ const rate = (pred: (r: (typeof rows)[number]) => boolean, sel: (r: (typeof rows
 for (const [label, pred] of [['SHELLS', (r: (typeof rows)[number]) => r.shells !== 1], ['HOLES', (r: (typeof rows)[number]) => r.genus !== 0]] as const) {
   const out: [string, number, number][] = [];
   for (const b of BLOCKS) for (const f of b.fields) {
-    const max = f.kind === 'step' ? 6 : f.options.length;
+    const max = fieldRange(f);
     for (let v = 0; v < max; v++) {
       const sel = (r: (typeof rows)[number]) => r.g[b.id]![f.name] === v;
       const n = rows.filter(sel).length; if (n < 12) continue;
@@ -30,4 +36,4 @@ for (const [label, pred] of [['SHELLS', (r: (typeof rows)[number]) => r.shells !
   console.log(`\n${label}: base rate ${(rate(pred, () => true) * 100).toFixed(0)}%  | highest:`);
   for (const [k, r, n] of out.slice(0, 8)) console.log(`  ${(r * 100).toFixed(0).padStart(3)}%  ${k}  (n=${n})`);
 }
-writeFileSync(process.argv[3] ?? '/tmp/solid-rows.json', JSON.stringify(rows.map((r) => ({ code: serialize(r.g), shells: r.shells, genus: r.genus }))));
+writeFileSync(arg(1) ?? '/tmp/solid-rows.json', JSON.stringify(rows.map((r) => ({ code: serialize(r.g), shells: r.shells, genus: r.genus }))));

@@ -3,7 +3,7 @@ import { studio, useStudioState } from '../studio';
 import { copyText } from './RightColumn';
 import { TypeBadge } from './TypeBadge';
 import { BADGE_SVG, type BadgeKey } from '../brand/marks';
-import { blockDef } from '../../core/genome/schema';
+import { blockDef } from '../../core/genome';
 
 /** The chosen option of a block's `type` field; its id names the badge (e.g. plan 0 = "quadruped"). */
 const typeOf = (id: 'plan' | 'build', index: number, fallback: BadgeKey): { kind: BadgeKey; label: string } => {

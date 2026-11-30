@@ -1,10 +1,14 @@
-/** npx vite-node scripts/solid-diag.ts <MPH code> [piece] : shells (size/position) and genus of a baked piece. */
-import { parse } from '../src/core/genome';
+/**
+ * Shells (size and position) and genus of each baked piece of one Morphoid (draft bake, whole print).
+ *   npx vite-node scripts/solid-diag.ts <DNA code|default> [piece id]
+ */
 import { planWhole } from '../src/core/print';
 import { bake } from '../src/core/bake/bake';
-const g = (parse(process.argv[2]!) as { ok: true; genome: ReturnType<typeof import('../src/core/genome').defaultGenome> }).genome;
+import { arg, genomeArg } from './lib';
+
+const g = genomeArg(0);
 const r = bake(g, planWhole(), 'draft');
-for (const p of r.pieces.filter((x) => !process.argv[3] || x.id === process.argv[3])) {
+for (const p of r.pieces.filter((x) => !arg(1) || x.id === arg(1))) {
   const m = p.mesh, nv = m.positions.length / 3;
   const parent = new Int32Array(nv).map((_, i) => i);
   const find = (a: number): number => { while (parent[a] !== a) { parent[a] = parent[parent[a]!]!; a = parent[a]!; } return a; };

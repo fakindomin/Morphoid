@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { BLOCKS, defaultGenome, mulberry32, randomGenome, serialize, STEPS, surpriseGenome, parse } from '../src/core/genome';
 import { dimensions as D, solveRig } from '../src/core/rig';
-import { targetPose } from '../src/core/art/pose';
-import { buildPaths } from '../src/core/art/shapes';
 import { buildParts3D } from '../src/core/art/spec3d';
 import { LANG, langOf } from '../src/core/art/form';
 import { blendOf } from '../src/core/bake/field';
 import { BLEND_MM } from '../src/core/bake/bake';
+import { restPaths } from '../src/core/art/rest';
 
 const standing = (plan: number): boolean => plan === D.PLAN.quadruped || plan === D.PLAN.biped;
 
@@ -59,7 +58,7 @@ describe('form rules (Zasady formy Morphoidów)', () => {
 
   it('blend hierarchy: body masses melt softly, small appendages join tightly, and the head carries its planes', () => {
     const g = defaultGenome(), rig = solveRig(g);
-    const parts = buildParts3D(buildPaths(targetPose(rig, g, 0, false, { x: 0, y: 0 }), g, rig, false), g, rig);
+    const parts = buildParts3D(restPaths(g, rig), g, rig);
     const k = (slot: string): number => blendOf(parts.find((p) => p.slot === slot)!, BLEND_MM);
     expect(k('torso')).toBe(BLEND_MM);
     expect(k('ear')).toBeLessThan(BLEND_MM * 0.75);
